@@ -1,0 +1,6 @@
+{
+  "name": "ZARAA – AI Agriculture & Farming Assistant",
+  "description": "Smart Farming. Smarter Future. Full-stack AI agriculture platform with crop intelligence, disease detection, voice guide, farmer portal, and WordPress-style admin CMS.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

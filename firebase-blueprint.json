@@ -1,0 +1,471 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and profile metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["farmer", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "region": { "type": "string", "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ur"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "status"]
+    },
+    "FarmerRecord": {
+      "title": "FarmerRecord",
+      "description": "Farmer-specific agricultural profile and activity summary",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "farmLocation": { "type": "string", "maxLength": 160 },
+        "farmSizeAcres": { "type": "string", "maxLength": 40 },
+        "primaryCrops": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["active", "inactive", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "status"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Crop": {
+      "title": "Crop",
+      "description": "Detailed agricultural crop cultivation record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "localName": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "season": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "introduction": { "type": "string", "maxLength": 4000 },
+        "climate": { "type": "string", "maxLength": 2000 },
+        "soilRequirements": { "type": "string", "maxLength": 2000 },
+        "sowingSeason": { "type": "string", "maxLength": 1000 },
+        "seedSelection": { "type": "string", "maxLength": 2000 },
+        "landPreparation": { "type": "string", "maxLength": 2000 },
+        "irrigationSchedule": { "type": "string", "maxLength": 2500 },
+        "fertilizerInfo": { "type": "string", "maxLength": 2500 },
+        "commonPestsDiseases": { "type": "string", "maxLength": 2500 },
+        "diseasePrevention": { "type": "string", "maxLength": 2500 },
+        "harvestingInfo": { "type": "string", "maxLength": 2000 },
+        "growingDuration": { "type": "string", "maxLength": 300 },
+        "farmerTips": { "type": "string", "maxLength": 2500 },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "published"]
+    },
+    "CropCategory": {
+      "title": "CropCategory",
+      "description": "Crop taxonomy category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "slug": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "name", "slug"]
+    },
+    "CropImage": {
+      "title": "CropImage",
+      "description": "Crop gallery photograph with category and descriptive metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "stage": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "imageUrl"]
+    },
+    "DiseaseGuide": {
+      "title": "DiseaseGuide",
+      "description": "Reference crop disease and pest prevention guide",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "crop": { "type": "string", "maxLength": 120 },
+        "pathogenType": { "type": "string", "maxLength": 80 },
+        "symptoms": { "type": "string", "maxLength": 2000 },
+        "causes": { "type": "string", "maxLength": 2000 },
+        "prevention": { "type": "string", "maxLength": 2000 },
+        "treatment": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "name", "crop", "published"]
+    },
+    "DiseaseDetectionRecord": {
+      "title": "DiseaseDetectionRecord",
+      "description": "Farmer crop disease AI scan record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "cropHint": { "type": "string", "maxLength": 120 },
+        "possibleDisease": { "type": "string", "maxLength": 200 },
+        "confidenceLevel": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "maxLength": 3000 },
+        "imagePreview": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "possibleDisease", "confidenceLevel"]
+    },
+    "FarmingVideo": {
+      "title": "FarmingVideo",
+      "description": "Agricultural training video entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500000 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "isPlaceholder": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "duration": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "title", "category", "published"]
+    },
+    "FarmingGuide": {
+      "title": "FarmingGuide",
+      "description": "Bilingual farming practice guide",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "titleUrdu": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 8000 },
+        "contentUrdu": { "type": "string", "maxLength": 8000 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["id", "title", "category", "published"]
+    },
+    "KnowledgeArticle": {
+      "title": "KnowledgeArticle",
+      "description": "Searchable bilingual knowledge base article",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "titleUrdu": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "excerpt": { "type": "string", "maxLength": 800 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "contentUrdu": { "type": "string", "maxLength": 10000 },
+        "readTime": { "type": "string", "maxLength": 40 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "published"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Rotating top bar agricultural announcement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 280 },
+        "link": { "type": "string", "maxLength": 300 },
+        "enabled": { "type": "boolean" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "message", "enabled", "order"]
+    },
+    "WebsiteSetting": {
+      "title": "WebsiteSetting",
+      "description": "CMS website customization configuration document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "siteName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Uploaded or external URL media library asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 500000 },
+        "type": { "type": "string", "enum": ["image", "video"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "url", "type"]
+    },
+    "SeasonalInfo": {
+      "title": "SeasonalInfo",
+      "description": "Rabi, Kharif, and Zaid seasonal agricultural briefing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "seasonName": { "type": "string", "maxLength": 100 },
+        "months": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "keyCrops": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "seasonName", "months"]
+    },
+    "CropCalendarEntry": {
+      "title": "CropCalendarEntry",
+      "description": "Editable crop calendar schedule entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "cropName": { "type": "string", "maxLength": 120 },
+        "season": { "type": "string", "maxLength": 80 },
+        "sowingPeriod": { "type": "string", "maxLength": 160 },
+        "growingDuration": { "type": "string", "maxLength": 120 },
+        "irrigationStages": { "type": "string", "maxLength": 500 },
+        "fertilizerStages": { "type": "string", "maxLength": 500 },
+        "harvestingPeriod": { "type": "string", "maxLength": 160 },
+        "monthlyActivities": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "cropName", "season"]
+    },
+    "ManagementTopic": {
+      "title": "ManagementTopic",
+      "description": "Structured water, fertilizer, or crop management advisory block",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "details": { "type": "string", "maxLength": 5000 },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "title", "category"]
+    },
+    "AIChatRecord": {
+      "title": "AIChatRecord",
+      "description": "Saved farmer AI conversation message pair",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "question": { "type": "string", "maxLength": 2000 },
+        "answer": { "type": "string", "maxLength": 8000 },
+        "language": { "type": "string", "enum": ["en", "ur"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "question", "answer"]
+    },
+    "SavedCrop": {
+      "title": "SavedCrop",
+      "description": "Farmer bookmarked crop reference",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "cropId": { "type": "string", "maxLength": 128 },
+        "cropName": { "type": "string", "maxLength": 160 },
+        "itemType": { "type": "string", "enum": ["crop", "guide"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "cropId", "cropName"]
+    },
+    "FarmingRequest": {
+      "title": "FarmingRequest",
+      "description": "Farmer advisory or support request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "farmerName": { "type": "string", "maxLength": 120 },
+        "farmerEmail": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["Pending", "Reviewed", "In Progress", "Resolved", "Closed"] },
+        "adminResponse": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "farmerName", "category", "subject", "message", "status"]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "Farmer rating and comment feedback",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "farmerName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Published", "Reviewed", "Archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "farmerName", "rating", "comment"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log of administrative and platform events",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 200 },
+        "target": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action"]
+    },
+    "AdminSetting": {
+      "title": "AdminSetting",
+      "description": "Restricted administrative system configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "aiModel": { "type": "string", "maxLength": 100 },
+        "defaultVoiceLang": { "type": "string", "enum": ["en", "ur"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles keyed by UID"
+    },
+    "/farmers/{farmerId}": {
+      "schema": { "$ref": "#/entities/FarmerRecord" },
+      "description": "Private farmer profiles keyed by UID"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized administrator registry keyed by UID"
+    },
+    "/crops/{cropId}": {
+      "schema": { "$ref": "#/entities/Crop" },
+      "description": "Publicly readable published crops managed by admins"
+    },
+    "/cropCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CropCategory" },
+      "description": "Crop category definitions"
+    },
+    "/cropImages/{imageId}": {
+      "schema": { "$ref": "#/entities/CropImage" },
+      "description": "Crop gallery photographic entries"
+    },
+    "/diseases/{diseaseId}": {
+      "schema": { "$ref": "#/entities/DiseaseGuide" },
+      "description": "Reference crop disease guides"
+    },
+    "/diseaseDetectionRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/DiseaseDetectionRecord" },
+      "description": "Private farmer disease detection history"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/FarmingVideo" },
+      "description": "Agricultural learning video entries"
+    },
+    "/farming_guides/{guideId}": {
+      "schema": { "$ref": "#/entities/FarmingGuide" },
+      "description": "Bilingual farming practice guides"
+    },
+    "/knowledgeArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/KnowledgeArticle" },
+      "description": "Searchable knowledge center articles"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Homepage rotating announcements"
+    },
+    "/websiteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WebsiteSetting" },
+      "description": "Dynamic CMS settings for branding, banners, homepage, footer"
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media library assets"
+    },
+    "/seasonal_information/{seasonId}": {
+      "schema": { "$ref": "#/entities/SeasonalInfo" },
+      "description": "Seasonal farming information"
+    },
+    "/cropCalendar/{calendarId}": {
+      "schema": { "$ref": "#/entities/CropCalendarEntry" },
+      "description": "Editable seasonal crop calendar entries"
+    },
+    "/waterManagement/{itemId}": {
+      "schema": { "$ref": "#/entities/ManagementTopic" },
+      "description": "Water management guides"
+    },
+    "/fertilizerManagement/{itemId}": {
+      "schema": { "$ref": "#/entities/ManagementTopic" },
+      "description": "Fertilizer management guides"
+    },
+    "/cropManagement/{itemId}": {
+      "schema": { "$ref": "#/entities/ManagementTopic" },
+      "description": "Crop lifecycle management guides"
+    },
+    "/ai_chats/{chatId}": {
+      "schema": { "$ref": "#/entities/AIChatRecord" },
+      "description": "Private farmer AI chat history"
+    },
+    "/saved_crops/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedCrop" },
+      "description": "Private farmer saved crops and guides"
+    },
+    "/farmingRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FarmingRequest" },
+      "description": "Private farmer advisory requests and admin responses"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "Farmer feedback ratings and comments"
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin and system activity logs"
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSetting" },
+      "description": "Protected admin configuration settings"
+    }
+  }
+}

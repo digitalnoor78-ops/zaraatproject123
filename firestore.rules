@@ -1,0 +1,440 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Core Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'digitalnoor78@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'role', 'status'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'role', 'status', 'region', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidStr(data.fullName, 1, 120)
+        && isValidStr(data.email, 3, 160)
+        && data.role in ['farmer', 'admin']
+        && data.status in ['active', 'suspended']
+        && isValidOptionalStr(data, 'phone', 40)
+        && isValidOptionalStr(data, 'region', 120)
+        && (!( 'preferredLanguage' in data ) || data.preferredLanguage in ['en', 'ur']);
+    }
+
+    function isValidFarmer(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'status'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'farmLocation', 'farmSizeAcres', 'primaryCrops', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidStr(data.fullName, 1, 120)
+        && isValidStr(data.email, 3, 160)
+        && data.status in ['active', 'inactive', 'suspended']
+        && isValidOptionalStr(data, 'phone', 40)
+        && isValidOptionalStr(data, 'farmLocation', 160)
+        && isValidOptionalStr(data, 'farmSizeAcres', 40)
+        && isValidOptionalStr(data, 'primaryCrops', 240);
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['uid', 'email', 'role'])
+        && data.keys().hasOnly(['uid', 'email', 'fullName', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && isValidStr(data.email, 3, 160)
+        && data.role in ['super_admin', 'admin', 'editor']
+        && isValidOptionalStr(data, 'fullName', 120);
+    }
+
+    function isValidCrop(data) {
+      return data.keys().hasAll(['id', 'slug', 'name', 'category', 'published'])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'localName', 'category', 'season', 'imageUrl',
+          'introduction', 'climate', 'soilRequirements', 'sowingSeason',
+          'seedSelection', 'landPreparation', 'irrigationSchedule', 'fertilizerInfo',
+          'commonPestsDiseases', 'diseasePrevention', 'harvestingInfo',
+          'growingDuration', 'farmerTips', 'published', 'featured', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidStr(data.slug, 1, 128)
+        && isValidStr(data.name, 1, 160)
+        && isValidStr(data.category, 1, 80)
+        && data.published is bool
+        && isValidOptionalStr(data, 'localName', 160)
+        && isValidOptionalStr(data, 'season', 80)
+        && isValidOptionalStr(data, 'imageUrl', 500000)
+        && isValidOptionalStr(data, 'introduction', 4000)
+        && isValidOptionalStr(data, 'climate', 2000)
+        && isValidOptionalStr(data, 'soilRequirements', 2000)
+        && isValidOptionalStr(data, 'sowingSeason', 1000)
+        && isValidOptionalStr(data, 'seedSelection', 2000)
+        && isValidOptionalStr(data, 'landPreparation', 2000)
+        && isValidOptionalStr(data, 'irrigationSchedule', 2500)
+        && isValidOptionalStr(data, 'fertilizerInfo', 2500)
+        && isValidOptionalStr(data, 'commonPestsDiseases', 2500)
+        && isValidOptionalStr(data, 'diseasePrevention', 2500)
+        && isValidOptionalStr(data, 'harvestingInfo', 2000)
+        && isValidOptionalStr(data, 'growingDuration', 300)
+        && isValidOptionalStr(data, 'farmerTips', 2500)
+        && (!( 'featured' in data ) || data.featured is bool);
+    }
+
+    function isValidDiseaseDetectionRecord(data) {
+      return data.keys().hasAll(['userId', 'possibleDisease', 'confidenceLevel'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'userEmail', 'cropHint', 'possibleDisease',
+          'cropIdentified', 'confidenceLevel', 'uncertaintyWarning',
+          'symptoms', 'causes', 'preventionMethods', 'treatmentGuidance',
+          'summary', 'imagePreview', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && isValidStr(data.possibleDisease, 1, 200)
+        && isValidStr(data.confidenceLevel, 1, 60)
+        && isValidOptionalStr(data, 'cropHint', 120)
+        && isValidOptionalStr(data, 'cropIdentified', 160)
+        && isValidOptionalStr(data, 'uncertaintyWarning', 600)
+        && isValidOptionalStr(data, 'summary', 3000)
+        && isValidOptionalStr(data, 'imagePreview', 1000);
+    }
+
+    function isValidAIChat(data) {
+      return data.keys().hasAll(['userId', 'question', 'answer'])
+        && data.keys().hasOnly(['id', 'userId', 'question', 'answer', 'language', 'mode', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidStr(data.question, 1, 2000)
+        && isValidStr(data.answer, 1, 8000)
+        && (!( 'language' in data ) || data.language in ['en', 'ur']);
+    }
+
+    function isValidSavedCrop(data) {
+      return data.keys().hasAll(['userId', 'cropId', 'cropName'])
+        && data.keys().hasOnly(['id', 'userId', 'cropId', 'cropName', 'slug', 'imageUrl', 'itemType', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidId(data.cropId)
+        && isValidStr(data.cropName, 1, 160)
+        && (!( 'itemType' in data ) || data.itemType in ['crop', 'guide']);
+    }
+
+    function isValidFarmingRequest(data) {
+      return data.keys().hasAll(['userId', 'farmerName', 'category', 'subject', 'message', 'status'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'farmerName', 'farmerEmail', 'farmerPhone',
+          'category', 'subject', 'message', 'status', 'adminResponse',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && isValidStr(data.farmerName, 1, 120)
+        && isValidStr(data.category, 1, 80)
+        && isValidStr(data.subject, 1, 200)
+        && isValidStr(data.message, 1, 3000)
+        && data.status in ['Pending', 'Reviewed', 'In Progress', 'Resolved', 'Closed']
+        && isValidOptionalStr(data, 'farmerEmail', 160)
+        && isValidOptionalStr(data, 'farmerPhone', 40)
+        && isValidOptionalStr(data, 'adminResponse', 3000);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['userId', 'farmerName', 'rating', 'comment'])
+        && data.keys().hasOnly(['id', 'userId', 'farmerName', 'rating', 'comment', 'status', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidStr(data.farmerName, 1, 120)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isValidStr(data.comment, 1, 2000)
+        && (!( 'status' in data ) || data.status in ['Published', 'Reviewed', 'Archived']);
+    }
+
+    function isValidContactInquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message'])
+        && data.keys().hasOnly(['id', 'name', 'email', 'phone', 'subject', 'message', 'status', 'createdAt'])
+        && isValidStr(data.name, 1, 120)
+        && isValidStr(data.email, 3, 160)
+        && isValidStr(data.subject, 1, 200)
+        && isValidStr(data.message, 1, 3000)
+        && isValidOptionalStr(data, 'phone', 40);
+    }
+
+    // --- Test Connection Doc ---
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Users & Farmers (Strict PII Isolation) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'farmer'
+        && incoming().status == 'active';
+      allow update: if isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'region', 'preferredLanguage', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /farmers/{farmerId} {
+      allow get: if isValidId(farmerId) && (isOwner(farmerId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(farmerId)
+        && isOwner(farmerId)
+        && isValidFarmer(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'active';
+      allow update: if isValidId(farmerId)
+        && isValidFarmer(incoming())
+        && incoming().uid == existing().uid
+        && (
+          isAdmin() || (
+            isOwner(farmerId)
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'farmLocation', 'farmSizeAcres', 'primaryCrops', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(farmerId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminDoc(incoming());
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // --- Public CMS & Content Collections (Admin Write Only) ---
+    match /crops/{cropId} {
+      allow get: if isValidId(cropId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(cropId) && isAdmin() && isValidCrop(incoming());
+      allow delete: if isValidId(cropId) && isAdmin();
+    }
+
+    match /cropCategories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create, update: if isValidId(categoryId) && isAdmin() && isValidStr(incoming().name, 1, 120);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /cropImages/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if true;
+      allow create, update: if isValidId(imageId) && isAdmin() && isValidStr(incoming().title, 1, 160) && isValidStr(incoming().imageUrl, 1, 500000);
+      allow delete: if isValidId(imageId) && isAdmin();
+    }
+
+    match /diseases/{diseaseId} {
+      allow get: if isValidId(diseaseId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(diseaseId) && isAdmin() && isValidStr(incoming().name, 1, 160);
+      allow delete: if isValidId(diseaseId) && isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(videoId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    match /farming_guides/{guideId} {
+      allow get: if isValidId(guideId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(guideId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(guideId) && isAdmin();
+    }
+
+    match /knowledgeArticles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create, update: if isValidId(articleId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if true;
+      allow create, update: if isValidId(announcementId) && isAdmin() && isValidStr(incoming().message, 1, 280);
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    match /websiteSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create, update: if isValidId(mediaId) && isAdmin() && isValidStr(incoming().url, 1, 500000);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /seasonal_information/{seasonId} {
+      allow get: if isValidId(seasonId);
+      allow list: if true;
+      allow create, update: if isValidId(seasonId) && isAdmin() && isValidStr(incoming().seasonName, 1, 100);
+      allow delete: if isValidId(seasonId) && isAdmin();
+    }
+
+    match /cropCalendar/{calendarId} {
+      allow get: if isValidId(calendarId);
+      allow list: if true;
+      allow create, update: if isValidId(calendarId) && isAdmin() && isValidStr(incoming().cropName, 1, 120);
+      allow delete: if isValidId(calendarId) && isAdmin();
+    }
+
+    match /waterManagement/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /fertilizerManagement/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /cropManagement/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isValidId(itemId) && isAdmin() && isValidStr(incoming().title, 1, 200);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // --- Private Farmer Activity Collections ---
+    match /diseaseDetectionRecords/{recordId} {
+      allow get: if isValidId(recordId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(recordId)
+        && isSignedIn()
+        && isValidDiseaseDetectionRecord(incoming())
+        && incoming().userId == request.auth.uid;
+      allow update: if isValidId(recordId) && isAdmin() && isValidDiseaseDetectionRecord(incoming());
+      allow delete: if isValidId(recordId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /ai_chats/{chatId} {
+      allow get: if isValidId(chatId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(chatId)
+        && isSignedIn()
+        && isValidAIChat(incoming())
+        && incoming().userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(chatId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /saved_crops/{savedId} {
+      allow get: if isValidId(savedId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(savedId)
+        && isSignedIn()
+        && isValidSavedCrop(incoming())
+        && incoming().userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(savedId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /farmingRequests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(requestId)
+        && isSignedIn()
+        && isValidFarmingRequest(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'Pending'
+        && (!('adminResponse' in incoming()) || incoming().adminResponse == '');
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidFarmingRequest(incoming())
+        && incoming().userId == existing().userId;
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && (
+        existing().status == 'Published' || (isSignedIn() && existing().userId == request.auth.uid) || isAdmin()
+      );
+      allow list: if resource.data.status == 'Published' || (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isValidId(feedbackId)
+        && isSignedIn()
+        && isValidFeedback(incoming())
+        && incoming().userId == request.auth.uid
+        && (!('status' in incoming()) || incoming().status == 'Reviewed');
+      allow update: if isValidId(feedbackId) && isAdmin() && isValidFeedback(incoming());
+      allow delete: if isValidId(feedbackId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /contactInquiries/{inquiryId} {
+      allow get, list, update, delete: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidContactInquiry(incoming());
+    }
+
+    // --- Admin Audit & System Settings ---
+    match /activityLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) && isSignedIn() && incoming().actorUid == request.auth.uid && isValidStr(incoming().action, 1, 200);
+      allow update, delete: if isAdmin();
+    }
+
+    match /adminSettings/{settingId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isValidId(settingId) && isAdmin();
+    }
+  }
+}

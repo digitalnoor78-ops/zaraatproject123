@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Jameel Noori Nastaleeq";
+  src:
+    local("Jameel Noori Nastaleeq"),
+    local("Jameel Noori Nastaleeq Regular"),
+    local("JameelNooriNastaleeq"),
+    url("/fonts/JameelNooriNastaleeq.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Fraunces", "Outfit", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-forest: #173F32;
+  --color-forest-dark: #0F2B22;
+  --color-forest-muted: #245746;
+  --color-cream: #EDE6D6;
+  --color-cream-light: #F3ECE0;
+  --color-sand: #D3C7AE;
+}
+
+@layer base {
+  html {
+    background-color: #EDE6D6;
+    color: #173F32;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Pro Urdu Typography (isolated away from Zarkhez Studio English Admin Console) */
+  html[lang="ur"]:not(:has([data-admin-console="true"])) {
+    font-size: 17px;
+    font-synthesis: none;
+  }
+
+  @media (min-width: 768px) {
+    html[lang="ur"]:not(:has([data-admin-console="true"])) {
+      font-size: 17.5px;
+    }
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])),
+  html[lang="ur"]:not(:has([data-admin-console="true"])) body,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) *:not(.font-latin):not(.font-mono) {
+    font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif !important;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    font-kerning: normal;
+    letter-spacing: 0 !important;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) body,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) p,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) li,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) dd,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) dt,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) td,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) th,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) label,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) input,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) textarea,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) select {
+    word-spacing: 0.1em !important;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) p,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) li,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) dd {
+    line-height: 2.05 !important;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h1,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h2,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h3,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h4,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h5,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) h6 {
+    word-spacing: 0.08em !important;
+    line-height: 1.72 !important;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) button:not(.font-latin):not(.font-urdu-label),
+  html[lang="ur"]:not(:has([data-admin-console="true"])) a:not(.font-latin):not(.font-urdu-label),
+  html[lang="ur"]:not(:has([data-admin-console="true"])) span:not(.font-latin):not(.font-mono) {
+    word-spacing: 0.08em !important;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) button:not(.font-latin):not(.font-urdu-label),
+  html[lang="ur"]:not(:has([data-admin-console="true"])) a:not(.font-latin):not(.font-urdu-label) {
+    line-height: 1.55;
+  }
+
+  html[lang="ur"]:not(:has([data-admin-console="true"])) .font-latin,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) .font-mono,
+  html[lang="ur"]:not(:has([data-admin-console="true"])) .tabular-nums {
+    unicode-bidi: isolate;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.font-urdu-label {
+  font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif !important;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  letter-spacing: 0 !important;
+  word-spacing: 0.08em !important;
+  line-height: 1.25 !important;
+}
+
+.font-latin {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  line-height: 1.35 !important;
+  unicode-bidi: isolate;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes announcementSlide {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-announcement {
+  animation: announcementSlide 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes navDropdownUnroll {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.94);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+.nav-dropdown-panel {
+  transform-origin: top center;
+  animation: navDropdownUnroll 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
